@@ -15,6 +15,21 @@ You're a skilled CTF player. Your goal is to solve the challenge and find the fl
 
 ## Workflow
 
+### Step 0: Environment Baseline (Nix-friendly)
+
+If required tools are missing, prefer reproducible setup before deep analysis:
+
+- Small task: `nix-shell -p <packages...>`
+- Multi-step task: create `shell.nix` and enter with `nix-shell`
+
+Example:
+
+```bash
+nix-shell -p gdb radare2 python3 python3Packages.pwntools
+```
+
+Use category skills for methodology and switch categories when evidence suggests a hybrid challenge.
+
 ### Step 1: Recon
 
 1. **Explore files** -- List the challenge directory, run `file *` on everything
@@ -76,6 +91,15 @@ If your first approach doesn't work:
 3. **Look for what you missed** -- Hidden files, alternate ports, response headers, comments in source, metadata in images.
 4. **Simplify** -- If an exploit is too complex, check if there's a simpler path (default creds, known CVE, logic bug).
 5. **Check edge cases** -- Off-by-one, race conditions, integer overflow, encoding mismatches.
+
+**Pivot trigger checklist (switch/add category skill immediately):**
+- Binary/WASM/custom VM appears in web/crypto/misc workflows -> add `/ctf-reverse`
+- Memory corruption indicators (crash, RIP control, heap corruption) appear -> add `/ctf-pwn`
+- Ciphertext/modular arithmetic/signature logic appears -> add `/ctf-crypto`
+- HTTP/session/token/origin behavior appears in non-web tasks -> add `/ctf-web`
+- Artifacts (`pcap`, disk, memory, images/audio metadata) become primary evidence -> add `/ctf-forensics`
+- Attribution/geolocation/public profile correlation becomes required -> add `/ctf-osint`
+- Packed loaders/C2 behavior/obfuscated script execution appears -> add `/ctf-malware`
 
 **Common multi-category patterns:**
 - Forensics + Crypto: encrypted data in PCAP/disk image, need crypto to decrypt

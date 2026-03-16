@@ -40,6 +40,7 @@
 - [RISC-V Binary Analysis (EHAX 2026)](#risc-v-binary-analysis-ehax-2026)
 - [Binary Ninja](#binary-ninja)
 - [Decompiler Comparison with dogbolt.org](#decompiler-comparison-with-dogboltorg)
+- [NixOS / WSL Notes](#nixos--wsl-notes)
 - [Useful Commands](#useful-commands)
 
 ---
@@ -424,6 +425,26 @@ curl -F "file=@binary" https://dogbolt.org/api/binaries/
 ```
 
 **Key insight:** Different decompilers excel at different constructs. When one produces unreadable output, another often generates clearer pseudocode. Cross-referencing catches decompiler bugs.
+
+---
+
+## NixOS / WSL Notes
+
+For reproducibility on NixOS environments, prefer temporary shells over host-global installs:
+
+```bash
+nix-shell -p gdb radare2 ghidra python3
+```
+
+For IDA MCP workflows, prefer launching through `idalib-up`:
+
+```bash
+idalib-up ./chall
+```
+
+- Default endpoint: `http://127.0.0.1:8745/sse`
+- Override host/port with `IDALIB_MCP_HOST` and `IDALIB_MCP_PORT`
+- Keep isolated contexts enabled to avoid cross-session contamination
 
 ---
 

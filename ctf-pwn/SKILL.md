@@ -295,3 +295,20 @@ Find writable paths via character devices, target `/etc/passwd` or `/etc/sudoers
 ## Useful Commands
 
 `checksec`, `one_gadget`, `ropper`, `ROPgadget`, `seccomp-tools dump`, `strings libc | grep GLIBC`. See [rop-and-shellcode.md](rop-and-shellcode.md) for full command list and pwntools template.
+
+## NixOS / WSL Notes
+
+For missing dependencies, prefer reproducible Nix shells:
+
+```bash
+nix-shell -p gdb pwndbg radare2 python3 python3Packages.pwntools
+```
+
+If pwno-based debugging is available, use launcher workflow instead of rewriting docker runs:
+
+```bash
+pwno-up
+```
+
+- MCP endpoint: `http://127.0.0.1:5500/mcp`
+- Host `./workspace` is mounted to `/workspace` in container

@@ -144,3 +144,19 @@ See [prng.md](prng.md#logistic-map--chaotic-prng-seed-recovery-bypass-ctf-2025) 
 - **SageMath:** `sage -python script.py` (required for ECC, Coppersmith, lattice attacks)
 - **RsaCtfTool:** `python RsaCtfTool.py -n <n> -e <e> --uncipher <c>` — automated RSA attack suite (tries Wiener, Hastad, Fermat, Pollard, and many more)
 - **quipqiup.com:** Automated substitution cipher solver (frequency + word pattern analysis)
+
+## NixOS / WSL Notes
+
+For reproducible crypto workflows on Nix-based environments, prefer temporary shells instead of host-global installs:
+
+```bash
+nix-shell -p python3 sage z3
+```
+
+When you need Python crypto libraries in a quick session:
+
+```bash
+nix-shell -p python3 python3Packages.pycryptodome python3Packages.z3 python3Packages.sympy python3Packages.gmpy2
+```
+
+If the challenge requires repeated iteration, move dependencies to `shell.nix` for reproducibility.

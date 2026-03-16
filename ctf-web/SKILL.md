@@ -332,3 +332,15 @@ Database: flag, flags, secret tables
 Response headers: x-flag, x-archive-tag, x-proof
 Hidden DOM: display:none elements, data attributes
 ```
+
+## NixOS / WSL Notes
+
+For reproducible web-testing toolchains, prefer Nix shells when tools are missing:
+
+```bash
+nix-shell -p curl httpie ffuf sqlmap python3
+```
+
+For browser-driven analysis in agent workflows, DevTools MCP is often cleaner than ad-hoc browser setup.
+
+If the challenge mixes binary/protocol behavior with web endpoints, immediately add `/ctf-reverse` or `/ctf-crypto` rather than staying web-only.
