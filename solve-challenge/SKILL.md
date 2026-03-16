@@ -115,6 +115,19 @@ If your first approach doesn't work:
 - Forensics + Signal Processing: power traces / side-channel analysis requiring statistical analysis of measurement data
 - Forensics + Network + Encoding: timing-based encoding in PCAP (inter-packet intervals encode binary data)
 
+### Step 5: Write a Detailed Writeup
+After solving the challenge and identifying the final flag, always produce a detailed writeup in the challenge directory.
+**Required output file:**
+- `<chall-name>-wp.md`
+**Writeup must include:**
+- Challenge summary and category
+- Full solving process (recon, analysis, failed attempts/pivots, final exploit path)
+- The final flag and how it was validated
+- All scripts used to solve the challenge (embedded in fenced code blocks)
+- Reproducible run steps/commands so another player can follow end-to-end
+**Path rule:**
+- Save the writeup in the same directory as the challenge files/services you solved.
+
 ## Flag Formats
 
 Flags vary by CTF. Common formats:
