@@ -30,6 +30,10 @@ Skills are loaded automatically based on context. You can also invoke the orches
 /solve-challenge <challenge description or URL>
 ```
 
+When using `solve-challenge`, the agent now generates two artifacts after a solve:
+- challenge writeup in the challenge directory (`<chall-name>-wp.md`)
+- environment enhancement note in `~/code/enhance` (`<YYYY-MM-DD>-<chall-name>-enhance.md`)
+
 ## License
 
 MIT

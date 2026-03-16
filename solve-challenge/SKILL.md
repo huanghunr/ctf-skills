@@ -30,6 +30,8 @@ nix-shell -p gdb radare2 python3 python3Packages.pwntools
 
 Use category skills for methodology and switch categories when evidence suggests a hybrid challenge.
 
+Track the tools you used during solving (commands, binaries, Python libs, online services). You will need this list for the post-solve environment enhancement note.
+
 ### Step 1: Recon
 
 1. **Explore files** -- List the challenge directory, run `file *` on everything
@@ -42,43 +44,28 @@ Use category skills for methodology and switch categories when evidence suggests
 
 Determine the primary category, then invoke the matching skill.
 
-**By file type:**
-- `.pcap`, `.pcapng`, `.evtx`, `.raw`, `.dd`, `.E01` -> forensics
-- `.elf`, `.exe`, `.so`, `.dll`, binary with no extension -> reverse or pwn (check if remote service provided -- if yes, likely pwn)
-- `.py`, `.sage`, `.txt` with numbers -> crypto
-- `.apk`, `.wasm`, `.pyc` -> reverse
-- Web URL or source code with HTML/JS/PHP/templates -> web
-- Images, audio, PDFs with no obvious content -> forensics (steganography)
-
-**By challenge description keywords:**
-- "buffer overflow", "ROP", "shellcode", "libc", "heap" -> pwn
-- "RSA", "AES", "cipher", "encrypt", "prime", "modulus", "lattice", "LWE", "GCM" -> crypto
-- "XSS", "SQL", "injection", "cookie", "JWT", "SSRF" -> web
-- "disk image", "memory dump", "packet capture", "registry", "power trace", "side-channel", "spectrogram", "audio tracks", "MKV" -> forensics
-- "find", "locate", "identify", "who", "where" -> osint
-- "obfuscated", "packed", "C2", "malware", "beacon" -> malware
-- "jail", "sandbox", "escape", "encoding", "signal", "game", "Nim", "commitment", "Gray code" -> misc
-
-**By service behavior:**
-- Port with interactive prompt, crash on long input -> pwn
-- HTTP service -> web
-- netcat with math/crypto puzzles -> crypto
-- netcat with restricted shell or eval -> misc (jail)
+Fast heuristics:
+- Web endpoints, sessions, tokens, browser behavior -> web
+- Memory corruption, RIP/control-flow, crash-on-input -> pwn
+- Ciphertext/math/signatures/PRNG/mod arithmetic -> crypto
+- Binary/bytecode/WASM/custom VM/obfuscation -> reverse
+- PCAP/disk/memory/log/image-audio artifacts -> forensics
+- Attribution/geolocation/public profiles -> osint
+- Packed loader/C2/obfuscated malware behavior -> malware
+- Jails/encodings/sandbox/esolang/game-like constraints -> misc
 
 ### Step 3: Invoke the Category Skill
 
 Once you identify the category, **invoke the matching skill** to get specialized techniques:
 
-| Category | Invoke | When to Use |
-|----------|--------|-------------|
-| Web | `/ctf-web` | XSS, SQLi, SSTI, SSRF, JWT, file uploads, prototype pollution |
-| Pwn | `/ctf-pwn` | Buffer overflow, format string, heap, ROP, sandbox escape |
-| Crypto | `/ctf-crypto` | RSA, AES, ECC, PRNG, ZKP, classical ciphers |
-| Reverse | `/ctf-reverse` | Binary analysis, game clients, VMs, obfuscated code |
-| Forensics | `/ctf-forensics` | Disk images, memory dumps, event logs, stego, network captures |
-| OSINT | `/ctf-osint` | Social media, geolocation, DNS, public records |
-| Malware | `/ctf-malware` | Obfuscated scripts, C2 traffic, PE/.NET analysis |
-| Misc | `/ctf-misc` | Jails, encodings, RF/SDR, esoteric languages, constraint solving |
+- `/ctf-web`
+- `/ctf-pwn`
+- `/ctf-crypto`
+- `/ctf-reverse`
+- `/ctf-forensics`
+- `/ctf-osint`
+- `/ctf-malware`
+- `/ctf-misc`
 
 You can also invoke `/ctf-<category>` to load the full skill instructions with detailed techniques.
 
@@ -86,34 +73,20 @@ You can also invoke `/ctf-<category>` to load the full skill instructions with d
 
 If your first approach doesn't work:
 
-1. **Re-examine assumptions** -- Is this really the category you think? A "web" challenge might need crypto for JWT forgery. A "forensics" PCAP might contain a pwn exploit to replay.
-2. **Try a different category skill** -- Many challenges span multiple categories. Invoke a second skill for the cross-cutting technique.
-3. **Look for what you missed** -- Hidden files, alternate ports, response headers, comments in source, metadata in images.
-4. **Simplify** -- If an exploit is too complex, check if there's a simpler path (default creds, known CVE, logic bug).
-5. **Check edge cases** -- Off-by-one, race conditions, integer overflow, encoding mismatches.
+1. Re-check assumptions and recategorize if needed.
+2. Add a second category skill for hybrid challenges.
+3. Re-scan for overlooked artifacts (hidden files, metadata, alternate ports, headers).
+4. Prefer simpler exploit paths before complex chains.
+5. Check edge cases (off-by-one, races, integer issues, encoding mismatches).
 
-**Pivot trigger checklist (switch/add category skill immediately):**
-- Binary/WASM/custom VM appears in web/crypto/misc workflows -> add `/ctf-reverse`
-- Memory corruption indicators (crash, RIP control, heap corruption) appear -> add `/ctf-pwn`
-- Ciphertext/modular arithmetic/signature logic appears -> add `/ctf-crypto`
-- HTTP/session/token/origin behavior appears in non-web tasks -> add `/ctf-web`
-- Artifacts (`pcap`, disk, memory, images/audio metadata) become primary evidence -> add `/ctf-forensics`
-- Attribution/geolocation/public profile correlation becomes required -> add `/ctf-osint`
-- Packed loaders/C2 behavior/obfuscated script execution appears -> add `/ctf-malware`
-
-**Common multi-category patterns:**
-- Forensics + Crypto: encrypted data in PCAP/disk image, need crypto to decrypt
-- Web + Reverse: WASM or obfuscated JS in web challenge
-- Web + Crypto: JWT forgery, custom MAC/signature schemes
-- Reverse + Pwn: reverse the binary first, then exploit the vulnerability
-- Forensics + OSINT: recover data from dump, then trace it via public sources
-- Misc + Crypto: jail escape requires building crypto primitives under constraints
-- OSINT + Stego: social media posts with unicode homoglyph steganography (Cyrillic lookalikes encode bits)
-- Web + Forensics: paywall bypass (curl reveals content hidden by CSS overlays)
-- Misc + Crypto + Game Theory: multi-phase interactive challenges with AES decryption → HMAC commitment → combinatorial game solving (GF(256) Nim)
-- Crypto + Geometry + Lattice: multi-layer challenges progressing from spatial reconstruction → subspace recovery → LWE solving → AES-GCM decryption
-- Forensics + Signal Processing: power traces / side-channel analysis requiring statistical analysis of measurement data
-- Forensics + Network + Encoding: timing-based encoding in PCAP (inter-packet intervals encode binary data)
+Immediate pivot triggers:
+- Binary/WASM/custom VM appears -> add `/ctf-reverse`
+- Memory corruption signs appear -> add `/ctf-pwn`
+- Crypto/math/signature logic appears -> add `/ctf-crypto`
+- HTTP/session/token behavior appears -> add `/ctf-web`
+- Artifact-heavy evidence appears -> add `/ctf-forensics`
+- Attribution/geolocation needed -> add `/ctf-osint`
+- Packed/C2 malware behavior appears -> add `/ctf-malware`
 
 ### Step 5: Write a Detailed Writeup
 After solving the challenge and identifying the final flag, always produce a detailed writeup in the challenge directory.
@@ -128,47 +101,59 @@ After solving the challenge and identifying the final flag, always produce a det
 **Path rule:**
 - Save the writeup in the same directory as the challenge files/services you solved.
 
-## Flag Formats
+### Step 6: Write Environment Enhancement Note (Required)
+After the writeup is done, always create a second markdown note for environment iteration.
 
-Flags vary by CTF. Common formats:
-- `flag{...}`, `FLAG{...}`, `CTF{...}`, `TEAM{...}`
-- Custom prefixes: check the challenge description or CTF rules for the format (e.g., `ENO{...}`, `HTB{...}`, `picoCTF{...}`)
-- Sometimes just a plaintext string with no wrapper
+**Required output directory:**
+- `~/code/enhance`
 
-**Validation rule (important):**
-- If you find multiple flag-like strings, treat them as candidates and validate before finalizing.
-- Prefer the token tied to the intended artifact/workflow (not random metadata noise or obvious decoys).
-- Do a corpus-wide uniqueness check and include the source file/path when reporting.
+**Required file naming:**
+- `<YYYY-MM-DD>-<chall-name>-enhance.md`
 
-```bash
-# Search for common flag patterns in files
-grep -rniE '(flag|ctf|eno|htb|pico)\{' .
-# Search in binary/memory output
-strings output.bin | grep -iE '\{.*\}'
+**If directory does not exist:**
+- Create it first: `mkdir -p ~/code/enhance`
+
+**This note must include:**
+- Challenge info: name, category, source/path/URL, solved timestamp, final flag format (do not leak private flags unless user asked)
+- Tools used: exact tools/commands/packages/services used in this solve
+- Missing tools to install: what was missing or inconvenient, with Nix-first install suggestion (`nix-shell -p ...` for temporary use, and permanent suggestion for flake/Home Manager/NixOS module)
+- Environment improvements: concrete improvements to reduce future manual work (templates, aliases, preinstalled packages, helper scripts, docs updates)
+
+**If there are no improvements:**
+- Keep the section title and write `None identified for this challenge.`
+
+**Suggested note template:**
+```markdown
+# <challenge-name> Enhancement Note
+
+## Challenge Info
+- Name:
+- Category:
+- Source:
+- Solved At:
+- Flag Format:
+
+## Tools Used
+-
+
+## Missing Tools To Install (Nix-first)
+- Tool:
+  - Why needed:
+  - Temporary: `nix-shell -p <pkg>`
+  - Permanent: `<flake.nix or home-manager module suggestion>`
+
+## Environment Improvements
+- None identified for this challenge.
 ```
 
-## Quick Reference
+## Flag Validation
 
-```bash
-# Recon
-file *                                    # Identify file types
-strings binary | grep -i flag             # Quick string search
-xxd binary | head -20                     # Hex dump header
-binwalk -e firmware.bin                   # Extract embedded files
-checksec --file=binary                    # Check binary protections
+Flags vary by CTF (`flag{...}`, `CTF{...}`, custom prefixes, or plain text).
 
-# Connect
-nc host port                              # Connect to challenge
-echo -e "answer1\nanswer2" | nc host port # Scripted input
-curl -v http://host:port/                 # HTTP recon
-
-# Python exploit template
-python3 -c "
-from pwn import *
-r = remote('host', port)
-r.interactive()
-"
-```
+Validation checklist:
+- If multiple candidates exist, treat all as unverified until confirmed.
+- Prefer values tied to the intended exploit/artifact path.
+- Record the source path/artifact used to validate the final flag.
 
 ## Challenge
 
