@@ -22,6 +22,7 @@
 - [Godot Game Asset Extraction](#godot-game-asset-extraction)
 - [Rust serde_json Schema Recovery](#rust-serde_json-schema-recovery)
 - [Android JNI RegisterNatives Obfuscation (HTB WonderSMS)](#android-jni-registernatives-obfuscation-htb-wondersms)
+- [Flutter AOT APK Reversing with Blutter](#flutter-aot-apk-reversing-with-blutter)
 - [Verilog/Hardware Reverse Engineering (srdnlenCTF 2026)](#veriloghardware-reverse-engineering-srdnlenctf-2026)
 - [Prefix-by-Prefix Hash Reversal (Nullcon 2026)](#prefix-by-prefix-hash-reversal-nullcon-2026)
 - [Ruby/Perl Polyglot Constraint Satisfaction (BearCatCTF 2026)](#rubyperl-polyglot-constraint-satisfaction-bearcatctf-2026)
@@ -483,6 +484,36 @@ ls extracted/lib/x86_64/  # Prefer this over arm64-v8a for static analysis
 **Key insight:** `RegisterNatives` is a deliberate obfuscation technique — it decouples Java method names from native symbol names, making it impossible to find handlers by string search alone. Always check `JNI_OnLoad` first when reversing Android native libraries with stripped symbols.
 
 **Detection:** Native method declared in Java + no matching JNI symbol in `.so` + `JNI_OnLoad` present. The library is typically stripped (no debug symbols).
+
+---
+
+## Flutter AOT APK Reversing with Blutter
+
+**Pattern:** Flutter release APKs often move logic from Java/Kotlin into Dart AOT snapshots (`libapp.so`, `vm_snapshot_data`, `isolate_snapshot_data`). `jadx` alone shows only shell code; real validation logic is in AOT/native artifacts.
+
+**Workflow:**
+```bash
+# 1) Confirm Flutter packaging
+unzip app.apk -d extracted/
+ls extracted/lib/arm64-v8a/ | grep -E "libflutter.so|libapp.so"
+
+# 2) Run Blutter on APK (or extracted libapp.so)
+blutter app.apk -o blutter_out/
+or
+blutter path/to/app/lib/arm64-v8a blutter_out/
+
+# 3) Triage recovered output
+grep -R "flag\|ctf\|secret\|password" blutter_out/
+```
+
+**What Blutter gives you:**
+- Reconstructed Dart-like pseudo source for many functions
+- Class/function names and call relationships that are missing in raw disassembly
+- Better starting points for data-flow tracing than opening `libapp.so` blind in Ghidra
+
+**Key insight:** In Flutter CTFs, think of `jadx` as manifest/UI triage only. Do logic recovery from Blutter output first, then pivot to native disassembly only for unresolved hot paths.
+
+**Detection:** APK contains `libflutter.so` + `libapp.so`, decompiled Java is minimal (mostly `MainActivity`/plugin wiring), and challenge behavior suggests custom input validation in Dart.
 
 ---
 

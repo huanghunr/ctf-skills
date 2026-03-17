@@ -156,6 +156,10 @@ wat2wasm main.wat -o patched.wasm # Text → binary
 apktool d app.apk -o decoded/   # Best - decodes resources
 jadx app.apk                     # Decompile to Java
 grep -r "flag" decoded/res/values/strings.xml
+
+# Flutter apps (AOT snapshots) - recover Dart-level symbols/metadata
+blutter app.apk -o blutter_out/
+# inspect generated Dart pseudo sources / metadata in blutter_out/
 ```
 
 ### Flutter APK (Dart AOT)
